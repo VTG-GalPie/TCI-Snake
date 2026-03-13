@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TCI Snake</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">Team mini-game</p>
+        <h1>TCI Snake</h1>
+        <p class="intro">
+          A browser-friendly Snake game with rotating obstacle themes inspired by
+          travel, cities, infrastructure, and transport.
+        </p>
+      </section>
+
+      <section class="layout">
+        <div class="game-shell">
+          <div class="hud">
+            <div class="stat">
+              <span class="label">Score</span>
+              <strong id="score">0</strong>
+            </div>
+            <div class="stat">
+              <span class="label">Theme</span>
+              <strong id="theme">T</strong>
+            </div>
+            <button id="restartButton" class="restart-button" type="button">
+              Restart
+            </button>
+          </div>
+
+          <canvas
+            id="gameCanvas"
+            width="600"
+            height="600"
+            aria-label="Snake game board"
+          ></canvas>
+
+          <div class="status-row">
+            <p id="statusMessage">Use the arrow keys or WASD to play.</p>
+          </div>
+        </div>
+
+        <aside class="info-panel">
+          <div class="card">
+            <h2>How to Play</h2>
+            <p>Guide the snake, collect cargo dots, and avoid walls, yourself, and the obstacle theme on the board.</p>
+          </div>
+
+          <div class="card">
+            <h2>Controls</h2>
+            <p>Use <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Press <kbd>R</kbd> to restart.</p>
+          </div>
+
+          <div class="card">
+            <h2>Theme Flow</h2>
+            <p>The game starts with giant T, C, and I obstacles, then cycles through industry words like RAIL, AIR, SHIPPING, TOURISM, and more after every pickup.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
