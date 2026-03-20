@@ -1,7 +1,7 @@
 const CELL_SIZE = 20;
 const GRID_WIDTH = 30;
 const GRID_HEIGHT = 30;
-const MOVE_DELAY_MS = 110;
+const DEFAULT_MOVE_DELAY_MS = 110;
 const OBSTACLE_SAFE_DISTANCE = 4;
 const LETTER_SPACING = 2;
 const LINE_SPACING = 2;
@@ -67,8 +67,10 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const scoreEl = document.getElementById("score");
 const themeEl = document.getElementById("theme");
+const speedSlider = document.getElementById("speedSlider");
 const statusEl = document.getElementById("statusMessage");
 const restartButton = document.getElementById("restartButton");
+const highScoreListEl = document.getElementById("highScoreList");
 
 let snake = [];
 let direction = "Right";
@@ -80,9 +82,21 @@ let currentThemeLabel = "T";
 let score = 0;
 let gameOver = false;
 let gameTimerId = null;
+let moveDelayMs = DEFAULT_MOVE_DELAY_MS;
+let isAwaitingStart = true;
+let hasRoundStarted = false;
+let hasSeenWelcomeScreen = false;
+const highScores = [];
 
 function coordKey(x, y) {
   return `${x},${y}`;
+}
+
+function clearScheduledTick() {
+  if (gameTimerId) {
+    clearTimeout(gameTimerId);
+    gameTimerId = null;
+  }
 }
 
 function randomInt(min, max) {
@@ -224,6 +238,52 @@ function updateObstacles(force = false) {
   currentThemeLabel = "NONE";
 }
 
+function recordHighScore() {
+  highScores.push({
+    score,
+    theme: currentThemeLabel,
+  });
+
+  highScores.sort((left, right) => {
+    if (right.score !== left.score) {
+      return right.score - left.score;
+    }
+    return left.theme.localeCompare(right.theme);
+  });
+
+  highScores.splice(5);
+}
+
+function renderHighScores() {
+  highScoreListEl.innerHTML = "";
+
+  if (highScores.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "No scores yet";
+    highScoreListEl.append(item);
+    return;
+  }
+
+  for (const entry of highScores) {
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    const value = document.createElement("strong");
+
+    name.textContent = `${entry.score} pts - ${entry.theme}`;
+    value.textContent = `#${highScores.indexOf(entry) + 1}`;
+
+    item.append(name, value);
+    highScoreListEl.append(item);
+  }
+}
+
+function updateSpeedLabel() {
+  speedSlider.setAttribute(
+    "aria-valuetext",
+    `${moveDelayMs} milliseconds per move`,
+  );
+}
+
 function placeFood() {
   const blocked = new Set([
     ...snake.map((segment) => coordKey(segment.x, segment.y)),
@@ -246,9 +306,7 @@ function placeFood() {
 }
 
 function resetGame() {
-  if (gameTimerId) {
-    clearTimeout(gameTimerId);
-  }
+  clearScheduledTick();
 
   snake = [
     { x: 0, y: 0 },
@@ -259,6 +317,8 @@ function resetGame() {
   nextDirection = "Right";
   score = 0;
   gameOver = false;
+  isAwaitingStart = !hasSeenWelcomeScreen;
+  hasRoundStarted = false;
   obstacleThemeIndex = 0;
   currentThemeLabel = "T";
   obstacles = [];
@@ -267,12 +327,30 @@ function resetGame() {
   placeFood();
   draw();
   updateHud();
-  statusEl.textContent = "Use the arrow keys or WASD to play. Press R to restart.";
-  scheduleNextTick();
+  if (isAwaitingStart) {
+    statusEl.textContent = "Press any key to start. Use the slider to tune the speed.";
+  } else {
+    hasRoundStarted = true;
+    statusEl.textContent = "Round live. Avoid walls, your trail, and the theme obstacle.";
+    scheduleNextTick();
+  }
 }
 
 function scheduleNextTick() {
-  gameTimerId = window.setTimeout(gameLoop, MOVE_DELAY_MS);
+  clearScheduledTick();
+  gameTimerId = window.setTimeout(gameLoop, moveDelayMs);
+}
+
+function startRoundIfNeeded() {
+  if (gameOver || !isAwaitingStart) {
+    return;
+  }
+
+  isAwaitingStart = false;
+  hasSeenWelcomeScreen = true;
+  hasRoundStarted = true;
+  statusEl.textContent = "Round live. Avoid walls, your trail, and the theme obstacle.";
+  scheduleNextTick();
 }
 
 function nextHeadPosition() {
@@ -299,6 +377,7 @@ function hitsWall(position) {
 function updateHud() {
   scoreEl.textContent = String(score);
   themeEl.textContent = currentThemeLabel;
+  updateSpeedLabel();
 }
 
 function gameLoop() {
@@ -316,9 +395,12 @@ function gameLoop() {
 
   if (hitsWall(newHead) || bodyHit || obstacleKeys.has(coordKey(newHead.x, newHead.y))) {
     gameOver = true;
+    recordHighScore();
+    renderHighScores();
     statusEl.textContent = "Game over. Press Restart to try again.";
     draw();
     updateHud();
+    clearScheduledTick();
     return;
   }
 
@@ -428,12 +510,29 @@ function drawGameOverOverlay() {
   ctx.fillText("Press Restart to play again", canvas.width / 2, canvas.height / 2 + 22);
 }
 
+function drawStartOverlay() {
+  if (!isAwaitingStart) {
+    return;
+  }
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#163246";
+  ctx.font = 'bold 34px Georgia, "Times New Roman", serif';
+  ctx.textAlign = "center";
+  ctx.fillText("Press Any Key", canvas.width / 2, canvas.height / 2 - 12);
+  ctx.font = '18px "Trebuchet MS", "Gill Sans", sans-serif';
+  ctx.fillText("The board is ready when you are", canvas.width / 2, canvas.height / 2 + 22);
+}
+
 function draw() {
   drawGrid();
   drawWalls();
   drawObstacles();
   drawFood();
   drawSnake();
+  drawStartOverlay();
   drawGameOverOverlay();
 }
 
@@ -456,6 +555,8 @@ window.addEventListener("keydown", (event) => {
     resetGame();
     return;
   }
+
+  startRoundIfNeeded();
 
   const keyMap = {
     ArrowUp: "Up",
@@ -480,5 +581,16 @@ window.addEventListener("keydown", (event) => {
 });
 
 restartButton.addEventListener("click", resetGame);
+speedSlider.addEventListener("input", () => {
+  const sliderValue = Number(speedSlider.value);
+  moveDelayMs = Number(speedSlider.max) + Number(speedSlider.min) - sliderValue;
+  updateSpeedLabel();
 
+  if (hasRoundStarted && !gameOver && !isAwaitingStart) {
+    scheduleNextTick();
+  }
+});
+
+renderHighScores();
+updateSpeedLabel();
 resetGame();
