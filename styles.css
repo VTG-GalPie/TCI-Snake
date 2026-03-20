@@ -85,7 +85,7 @@ body {
 
 .hud {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   gap: 12px;
   align-items: center;
   margin-bottom: 14px;
@@ -107,6 +107,23 @@ body {
 
 .stat strong {
   font-size: 1.2rem;
+}
+
+.speed-stat {
+  display: grid;
+  gap: 8px;
+}
+
+.speed-slider {
+  width: 100%;
+  accent-color: var(--wall);
+}
+
+.speed-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--muted);
 }
 
 .restart-button {
@@ -170,6 +187,28 @@ body {
   line-height: 1.5;
 }
 
+.crash-stats {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.crash-stats li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+}
+
+.crash-stats strong {
+  color: var(--accent-strong);
+}
+
 kbd {
   display: inline-block;
   min-width: 1.7em;
@@ -200,10 +239,10 @@ kbd {
   }
 
   .hud {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
   }
 
   .restart-button {
-    grid-column: 1 / -1;
+    grid-column: auto;
   }
 }

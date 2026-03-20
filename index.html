@@ -28,6 +28,22 @@
               <span class="label">Theme</span>
               <strong id="theme">T</strong>
             </div>
+            <div class="stat speed-stat">
+              <label class="label" for="speedSlider">Snake Speed</label>
+              <input
+                id="speedSlider"
+                class="speed-slider"
+                type="range"
+                min="70"
+                max="190"
+                step="10"
+                value="110"
+              />
+              <div class="speed-scale" aria-hidden="true">
+                <span>Slow</span>
+                <span>Fast</span>
+              </div>
+            </div>
             <button id="restartButton" class="restart-button" type="button">
               Restart
             </button>
@@ -53,12 +69,17 @@
 
           <div class="card">
             <h2>Controls</h2>
-            <p>Use <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Press <kbd>R</kbd> to restart.</p>
+            <p>Use <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Press any key to start and <kbd>R</kbd> to restart.</p>
           </div>
 
           <div class="card">
             <h2>Theme Flow</h2>
             <p>The game starts with giant T, C, and I obstacles, then cycles through industry words like RAIL, AIR, SHIPPING, TOURISM, and more after every pickup.</p>
+          </div>
+
+          <div class="card">
+            <h2>Top Scores</h2>
+            <ul id="highScoreList" class="crash-stats"></ul>
           </div>
         </aside>
       </section>
